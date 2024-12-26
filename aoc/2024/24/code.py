@@ -98,3 +98,7 @@ for i,v in enumerate(c[w] for w in sorted(c) if w.startswith("z")):
     part1 += v*2**i
 print(part1)
 part2 = 0
+
+
+print(c)
+print(starting)
