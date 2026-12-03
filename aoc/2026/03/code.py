@@ -16,35 +16,22 @@ lines = raw.split("\n")
 # """
 # lines = sample.strip().split("\n")
 
-part1 = 0
 rows = [list(line) for line in lines]
-pos = 0, 0
-trees = {}
-while True:
-    #walk the field and find every tree
-    x, y = pos
-    if y >= len(rows):
-        break
-    if rows[y][x] == "#":
-        trees[x, y] = True
-    x += 1
-    if x >= len(rows[0]):
-        y += 1
-        x = 0
-    pos = x, y
+trees = {(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c == "#"}
 
-for (x, y) in trees:
-    r = rows[y]
-    for i, c in enumerate(r[x+1:]):
-        if c == "#":
-            dist = i + 1
-            tree_pos = (x + dist, y)
-            # check row distance below for two more trees at same indexes as current row
-            if y + dist >= len(rows):
-                continue
-            r2 = rows[y+dist]
-            if trees.get((x + dist, y + dist)) and trees.get((x, y + dist)):
+part1 = 0
+part2 = 0
+for (px, py) in trees:
+    for (qx, qy) in trees:
+        dx, dy = qx - px, qy - py
+        if dx <= 0 or dy < 0:
+            continue
+        r = (px - dy, py + dx)
+        s = (qx - dy, qy + dx)
+        if r in trees and s in trees:
+            part2 += 1
+            if dy == 0:
                 part1 += 1
 
-print(part1)
-part2 = 0
+print("part1:", part1)
+print("part2:", part2)
