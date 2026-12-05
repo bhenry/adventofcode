@@ -7,15 +7,9 @@ from lib.util import nums, rawfile
 path_to_day = os.path.dirname(__file__)
 raw = rawfile(f'{path_to_day}/input.txt')
 
-lines = raw.split("\n")
-
 BUTTONS = ["[9]", "[bksp]", "[oct]", "[1->9]", "[4]", "[/3]", "[*7]", "[*9]", "[0->7]"]
 
 # BUTTONS = ["[9]", "[*9]", "[/2]", "[1->9]", "[oct]", "[bksp]"]
-
-sample = """
-"""
-# lines = sample.strip().split("\n")
 
 def calc(num, button):
     match button:
@@ -42,20 +36,33 @@ def calc(num, button):
         case _:
             raise ValueError(f"Unknown button: {button}")
 
-
-
-part1 = 0
 possible = set()
 combos = list(product(BUTTONS, repeat=3))
-print("\n".join(map(str, combos)))
 for combo in combos:
-    print(combo)
     num = 0
     for button in combo:
         num = calc(num, button)
-        print(f"After pressing {button}, num = {num}")
         possible.add(num)
 part1 = sum(possible)
 print(part1)
-print(sorted(possible))
-part2 = 0
+
+
+
+possible = {0}
+
+while True:
+    added = False
+    for p in possible.copy():
+        for button in BUTTONS:
+            num = calc(p, button)
+            if (len(str(num)) > 4):
+                continue
+            if num in possible:
+                continue
+            possible.add(num)
+            added = True
+    if not added:
+        break
+
+part2 = sum(possible)
+print(part2)
