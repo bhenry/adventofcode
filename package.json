@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@aws-cdk/toolkit-lib": "^1.12.4"
+  }
+}
