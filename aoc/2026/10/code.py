@@ -75,4 +75,57 @@ part1 = 1
 for grid in grids:
     part1 *= calc(grid)
 print(part1)
-part2 = 0
+
+def calc2(grid):
+    g = t2g(grid)
+
+    width = len(grid.splitlines()[0])
+    height = len(grid.splitlines())
+
+    bots = tuple(sorted(g["bots"]))
+    goal = tuple(sorted(g["shelters"]))
+
+    moves = (
+        (0, 1),
+        (0, -1),
+        (-1, 0),
+        (1, 0),
+    )
+    transitions = {}
+    for y in range(1,height-1):
+        for x in range(1, width-1):
+            pos = (x, y)
+            if g.get(pos) == "#":
+                continue
+
+            next_positions = []
+            for dx, dy in moves:
+                nxt = (x + dx, y + dy)
+                if g.get(nxt) == "#":
+                    nxt = pos
+                next_positions.append(nxt)
+
+            transitions[pos] = tuple(next_positions)
+
+    queue = deque([(bots, 0)])
+    seen = {bots}
+
+    while queue:
+        positions, dist = queue.popleft()
+
+        for direction in range(4):
+            new_positions = tuple(sorted(
+                transitions[pos][direction] for pos in positions
+            ))
+
+            if new_positions == goal:
+                return dist + 1
+
+            if new_positions not in seen:
+                seen.add(new_positions)
+                queue.append((new_positions, dist + 1))
+
+part2 = 1
+for grid in grids:
+    part2 *= calc2(grid)
+print(part2)
