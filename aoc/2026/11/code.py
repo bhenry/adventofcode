@@ -21,7 +21,7 @@ acc = acc + -1 if acc < 2384
 acc = 4769 - acc if acc < 2385
 acc = acc + -359
 """
-lines = sample.strip().split("\n")
+# lines = sample.strip().split("\n")
 
 def calc(lines, s):
     acc = s
@@ -31,24 +31,61 @@ def calc(lines, s):
         acc = eval(code)
     return acc
 
-print(calc(lines, 2026))
+print("part1: ", calc(lines, 2026))
 
-part2 = 0
-id = calc(lines, part2)
-last_offby = abs(id - 2026)
-offbyincreased = 0
-idis2026 = {part2} if id == 2026 else set()
-while offbyincreased < 10:
-    part2 += 1
-    id = calc(lines, part2)
-    if id == 2026: idis2026.add(part2)
-    offby = abs(id - 2026)
-    id2 = calc(lines, -part2)
-    if id2 == 2026: idis2026.add(-part2)
-    offby2 = abs(id2 - 2026)
-    if offby > last_offby and offby2 > last_offby:
-        offbyincreased += 1
+def merge(intervals):
+    intervals.sort()
+    out = []
+    for lo, hi in intervals:
+        if out and lo <= out[-1][1] + 1:
+            out[-1] = (out[-1][0], max(out[-1][1], hi))
+        else:
+            out.append((lo, hi))
+    return out
+
+
+def clip(intervals, lo, hi):
+    result = []
+    for a, b in intervals:
+        x, y = max(a, lo), min(b, hi)
+        if x <= y:
+            result.append((x, y))
+    return result
+
+
+def reverse_expr(intervals, expr):
+    expr = expr.strip()
+
+    if expr.startswith("acc + "):
+        k = int(expr[len("acc + "):])
+        return [(a - k, b - k) for a, b in intervals]
+
+    if expr.endswith(" - acc"):
+        k = int(expr[:-len(" - acc")].strip())
+        return [(k - b, k - a) for a, b in intervals]
+
+wanted = [(2026, 2026)]
+
+for line in reversed(lines):
+    rhs = line.split("=", 1)[1].strip()
+
+    if " if " not in rhs:
+        wanted = merge(reverse_expr(wanted, rhs))
+        continue
+
+    expr, condition = rhs.split(" if ", 1)
+    _, op, threshold = condition.split()
+    c = int(threshold)
+
+    true_inputs = reverse_expr(wanted, expr)
+
+    if op == "<":
+        true_inputs = clip(true_inputs, -float("inf"), c - 1)
+        false_inputs = clip(wanted, c, float("inf"))
     else:
-        offbyincreased = 0
-    last_offby = max(offby, offby2)
-    print(len(idis2026), offby, offby2, part2)
+        true_inputs = clip(true_inputs, c + 1, float("inf"))
+        false_inputs = clip(wanted, -float("inf"), c)
+
+    wanted = merge(true_inputs + false_inputs)
+
+print("part2: ", sum(b - a + 1 for a, b in wanted))
