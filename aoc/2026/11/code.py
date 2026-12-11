@@ -21,15 +21,34 @@ acc = acc + -1 if acc < 2384
 acc = 4769 - acc if acc < 2385
 acc = acc + -359
 """
-# lines = sample.strip().split("\n")
+lines = sample.strip().split("\n")
 
-part1 = 0
-acc = 2026
-for line in lines:
-    code = line.split("=", 1)[1]
-    if "if" in code: code = code + " else acc"
-    acc = eval(code)
+def calc(lines, s):
+    acc = s
+    for line in lines:
+        code = line.split("=", 1)[1]
+        if "if" in code: code = code + " else acc"
+        acc = eval(code)
+    return acc
 
-print(acc)
+print(calc(lines, 2026))
 
 part2 = 0
+id = calc(lines, part2)
+last_offby = abs(id - 2026)
+offbyincreased = 0
+idis2026 = {part2} if id == 2026 else set()
+while offbyincreased < 10:
+    part2 += 1
+    id = calc(lines, part2)
+    if id == 2026: idis2026.add(part2)
+    offby = abs(id - 2026)
+    id2 = calc(lines, -part2)
+    if id2 == 2026: idis2026.add(-part2)
+    offby2 = abs(id2 - 2026)
+    if offby > last_offby and offby2 > last_offby:
+        offbyincreased += 1
+    else:
+        offbyincreased = 0
+    last_offby = max(offby, offby2)
+    print(len(idis2026), offby, offby2, part2)
